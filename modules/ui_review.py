@@ -16,6 +16,7 @@ class ReviewWindow:
         self.status_label = None
         self.delete_button = None
         self.current_record = None
+        self.answer_revealed = False
         self.last_record_id = None
         self.close_timer = None
 
@@ -29,6 +30,7 @@ class ReviewWindow:
             self.window.destroy()
         self.window = None
         self.current_record = None
+        self.answer_revealed = False
 
     def is_open(self) -> bool:
         try:
@@ -52,6 +54,14 @@ class ReviewWindow:
         self.review_manager.submit_feedback(self.current_record, feedback)
         self._load_next(close_if_empty=True)
 
+    def reveal_answer(self) -> str:
+        if not self.current_record:
+            return "break"
+        if not self.answer_revealed:
+            self.answer_revealed = True
+            self._set_content(format_review_record(self.current_record))
+        return "break"
+
     def handle_delete(self) -> None:
         if not self.current_record:
             self.close()
@@ -74,6 +84,8 @@ class ReviewWindow:
             self.window.bind("2", lambda _event: self.handle_feedback(FEEDBACK_FUZZY))
             self.window.bind("3", lambda _event: self.handle_feedback(FEEDBACK_UNKNOWN))
             self.window.bind("4", lambda _event: self.handle_delete())
+            self.window.bind("<Return>", lambda _event: self.reveal_answer())
+            self.window.bind("<KP_Enter>", lambda _event: self.reveal_answer())
 
             frame = ttk.Frame(self.window, padding=10)
             frame.pack(fill=tk.BOTH, expand=True)
@@ -122,6 +134,7 @@ class ReviewWindow:
     def _load_next(self, close_if_empty: bool) -> None:
         exclude_ids = [self.last_record_id] if self.last_record_id else []
         self.current_record, status = self.review_manager.get_next_item(exclude_ids=exclude_ids)
+        self.answer_revealed = False
 
         if not self.current_record:
             self._set_delete_enabled(False)
@@ -139,7 +152,7 @@ class ReviewWindow:
         else:
             self._set_status("")
             self._set_delete_enabled(False)
-        self._set_content(format_review_record(self.current_record))
+        self._set_content(format_review_prompt(self.current_record))
 
     def _set_content(self, content: str) -> None:
         self.text_box.configure(state=tk.NORMAL)
@@ -235,3 +248,12 @@ def format_key_phrases(key_phrases) -> str:
         else:
             lines.append(f"  - {json.dumps(item, ensure_ascii=False)}")
     return "\n".join(lines)
+
+
+def format_review_prompt(record: dict) -> str:
+    text = (record.get("text") or "").strip()
+    if text:
+        return text
+
+    explanation = record.get("explanation") or {}
+    return (explanation.get("text") or "").strip()

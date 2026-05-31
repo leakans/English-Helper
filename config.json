@@ -2,7 +2,7 @@
   "api": {
     "provider": "deepseek",
     "base_url": "https://api.deepseek.com",
-    "api_key": "PUT_YOUR_API_KEY_HERE",
+    "api_key": "sk-51992b732a19479fb678b2ae7cae7897",
     "model": "deepseek-chat",
     "timeout_seconds": 20
   },
