@@ -1,0 +1,4 @@
+interface:
+  display_name: "English Helper Maintainer"
+  short_description: "Maintain and troubleshoot this Windows English helper project."
+  default_prompt: "Use $english-helper-maintainer to make a small, safe maintenance change to this project."
